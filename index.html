@@ -8,7 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>Chores</title>
-<meta name="claude:search" content="A simple chore tracker app. Tap each chore to check it off and a big ring at the top shows what percentage of the chores are done. You can add or remove chores reset the list to start over, see a weekly progress bar and unlock achievements for good days, and works on iPhone, Android and Samsung phones and on computers; in the settings type your name to personalize it and pick a color combination. It looks like a clean mobile to-do app with a bright yellow header.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ffd23f%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22%232f5bea%22/%3E%3Cpath d=%22M23 33l6 6 12-13%22 fill=%22none%22 stroke=%22white%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Chores">
+<meta name="claude:search" content="A simple chore tracker app. Tap each chore to check it off and a big ring at the top shows what percentage of the chores are done. You can add or remove chores reset the list to start over, see a weekly progress bar and unlock achievements for good days, and works on iPhone, Android and Samsung phones and on computers; a calendar lets you tap a day to add appointments with an optional time and see what is coming up; family members can each have their own named chore list with its own progress and achievements; a section shows how to add it to the home screen on iPhone, Samsung, Android and computers; in the settings type your name to personalize it and pick a color combination. It looks like a clean mobile to-do app with a bright yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -68,10 +70,11 @@ h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0 0 4px;font-weight:70
   </div>
 </header>
 <section class="panel" id="panel" hidden>
-  <h2><label for="name">Your name</label></h2>
-  <input class="namebox" id="name" type="text" maxlength="30" placeholder="Type your name" autocomplete="given-name">
+  <h2><label for="name">Name for this list</label></h2>
+  <input class="namebox" id="name" type="text" maxlength="30" placeholder="Type a name" autocomplete="off">
   <h2>Colors</h2>
   <div class="swatches" id="swatches"></div>
+  <button class="remove" id="removeperson" type="button" hidden>Remove this person's list</button>
 </section>
 
 <style>
@@ -94,6 +97,56 @@ form input{flex:1;font-size:16px;padding:12px 14px;border:2px solid var(--line);
 .reset{display:block;margin:24px auto 0;background:none;color:var(--acc);border:2px solid var(--acc);border-radius:12px;padding:0 18px;min-height:44px;font-weight:500;cursor:pointer}
 .empty{color:var(--mute);text-align:center;padding:32px 0;margin:0}
 section.wk,section.ach{margin-top:36px}
+section.cal{margin-top:36px}
+section.inst{margin-top:36px}
+.inst h2{font-size:22px;margin:0 0 4px}
+.inst details{border:2px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.inst details[open]{border-color:var(--acc)}
+.inst summary{cursor:pointer;padding:14px 16px;font-weight:500;min-height:52px;display:flex;align-items:center;gap:10px;list-style:none}
+.inst summary::-webkit-details-marker{display:none}
+.inst summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--acc)}
+.inst details[open] summary::after{content:'−'}
+.inst .yours{font-size:12px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--acc);color:var(--onacc,#fff)}
+.inst ol{margin:0;padding:0 16px 16px 40px}
+.inst li{display:list-item;border:0;margin:6px 0}
+.inst .done-note{padding:14px 16px;border-radius:14px;background:var(--acc10);font-weight:500;margin-top:10px}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.person{min-height:44px;padding:0 14px;border:2px solid var(--acc);border-radius:22px;background:none;color:var(--acc);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px}
+.person small{font-size:13px;opacity:.8}
+.person[aria-pressed=true]{background:var(--acc);color:var(--onacc,#fff)}
+.person.add{border-style:dashed}
+#personform{display:flex;gap:8px;margin:4px 0 8px}
+#personform[hidden]{display:none}
+#personform input{flex:1;font-size:16px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.listname{font-size:22px;margin:14px 0 0}
+.remove{margin-top:16px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--mute);cursor:pointer}
+.remove.sure{border-color:#d92d20;color:#d92d20;font-weight:500}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calhead h2{flex:1;font-size:22px;margin:0}
+.nav{width:44px;height:44px;border:2px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font-size:22px;line-height:1;cursor:pointer}
+.today-btn{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--acc12);color:var(--acc);font-weight:500;cursor:pointer}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dow{font-size:13px;color:var(--mute);margin-bottom:4px}
+.cell{position:relative;aspect-ratio:1/1;min-height:40px;border:0;border-radius:12px;background:none;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cell.out{color:var(--mute);opacity:.45}
+.cell.now{box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
+.cell.sel{background:var(--acc);color:var(--onacc,#fff);font-weight:700}
+.cell .dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.cell.sel .dot{background:var(--onacc,#fff)}
+.cell .dot.none{visibility:hidden}
+.dayview{margin-top:16px;padding:16px;border:2px solid var(--line);border-radius:14px}
+.dayview h3,.up h3{font-size:17px;margin:0 0 8px}
+.appts{list-style:none;margin:0;padding:0}
+.appts li{border-bottom:1px solid var(--line);gap:10px;min-height:52px}
+.appts li:last-child{border-bottom:0}
+.atime{flex:none;min-width:72px;font-weight:700;color:var(--acc);font-size:15px}
+.atitle{flex:1;overflow-wrap:anywhere}
+.awhen{flex:none;min-width:110px;font-size:14px;color:var(--mute)}
+.none{color:var(--mute);margin:0 0 4px;font-size:15px}
+#apptform{flex-wrap:wrap;margin-top:12px}
+#apptform #atitle{flex:1 1 180px}
+#apptform #atime{flex:0 0 auto;width:130px;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.up{margin-top:20px}
 .wk h2,.ach h2{font-size:22px;margin:0 0 4px}
 .note{margin:0 0 14px;color:var(--mute);font-size:15px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
@@ -118,6 +171,12 @@ section.wk,section.ach{margin-top:36px}
 .toast.show{transform:translate(-50%,0)}
 </style>
 <main>
+  <div class="people" id="people" aria-label="Family members"></div>
+  <form id="personform" hidden>
+    <input id="personname" type="text" maxlength="30" placeholder="Their name" aria-label="New person's name" autocomplete="off">
+    <button class="btn" type="submit">Add</button>
+  </form>
+  <h2 class="listname" id="listname"></h2>
   <ul id="list"></ul>
   <p class="empty" id="empty" hidden>No chores yet. Add one below.</p>
   <form id="add">
@@ -125,6 +184,30 @@ section.wk,section.ach{margin-top:36px}
     <button class="btn" type="submit">Add</button>
   </form>
   <button class="reset" id="reset" type="button">Uncheck all</button>
+
+  <section class="cal">
+    <div class="calhead">
+      <h2 id="month"></h2>
+      <button class="today-btn" id="gotoday" type="button">Today</button>
+      <button class="nav" id="prev" type="button" aria-label="Previous month">‹</button>
+      <button class="nav" id="next" type="button" aria-label="Next month">›</button>
+    </div>
+    <div class="dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="dayview">
+      <h3 id="seldate"></h3>
+      <ul class="appts" id="appts"></ul>
+      <form id="apptform">
+        <input id="atitle" type="text" maxlength="80" placeholder="Add an appointment" aria-label="Appointment" autocomplete="off">
+        <input id="atime" type="time" aria-label="Time (optional)">
+        <button class="btn" type="submit">Add</button>
+      </form>
+    </div>
+    <div class="up">
+      <h3>Coming up</h3>
+      <ul class="appts" id="upcoming"></ul>
+    </div>
+  </section>
 
   <section class="wk">
     <h2>This week</h2>
@@ -137,6 +220,45 @@ section.wk,section.ach{margin-top:36px}
     <h2>Achievements</h2>
     <p class="note" id="achnote"></p>
     <ul class="badges" id="badges"></ul>
+  </section>
+  <section class="inst" id="install">
+    <h2>Put it on your home screen</h2>
+    <p class="note">Add the app to your home screen so it opens with one tap, like any other app. Your device's steps are open below.</p>
+    <p class="done-note" id="installed" hidden>You're already using it from your home screen.</p>
+    <details data-dev="ios">
+      <summary>iPhone or iPad</summary>
+      <ol>
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button (the square with an arrow pointing up). On iPhone it's at the bottom; on iPad it's at the top.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+        <li>Tap <b>Add</b> in the top-right corner.</li>
+      </ol>
+    </details>
+    <details data-dev="samsung">
+      <summary>Samsung phone (Samsung Internet)</summary>
+      <ol>
+        <li>Open this page in <b>Samsung Internet</b>.</li>
+        <li>Tap the <b>menu</b> button (three lines) at the bottom.</li>
+        <li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li>
+        <li>Tap <b>Add</b>.</li>
+      </ol>
+    </details>
+    <details data-dev="android">
+      <summary>Android phone (Chrome)</summary>
+      <ol>
+        <li>Open this page in <b>Chrome</b>.</li>
+        <li>Tap the <b>menu</b> button (three dots) in the top-right corner.</li>
+        <li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li>
+      </ol>
+    </details>
+    <details data-dev="desktop">
+      <summary>Computer (Mac or Windows)</summary>
+      <ol>
+        <li><b>Chrome or Edge:</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Cast, save and share</b> then <b>Install page as app</b> (Chrome) or <b>Apps</b> then <b>Install this site as an app</b> (Edge).</li>
+        <li><b>Safari on a Mac:</b> choose <b>File</b>, then <b>Add to Dock</b>.</li>
+        <li><b>Any browser:</b> press <b>Ctrl+D</b> (Windows) or <b>Cmd+D</b> (Mac) to bookmark it.</li>
+      </ol>
+    </details>
   </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -153,6 +275,13 @@ const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 let history=load(HKEY,{}),day=load(DKEY,null),badges=load(BKEY,{});
 if(typeof history!=='object'||Array.isArray(history))history={};
 if(typeof badges!=='object'||Array.isArray(badges))badges={};
+const PKEY='chores-profiles',CKEY='chores-current';
+const fresh=()=>start.map((n,i)=>({id:'c'+i,name:n,done:false}));
+let profiles=load(PKEY,null),cur=load(CKEY,null),P;
+if(!Array.isArray(profiles)||!profiles.length){let nm='';try{nm=localStorage.getItem('chores-name')||''}catch(e){}profiles=[{id:'p'+Date.now(),name:nm,chores,history,badges,day}]}
+function use(p){P=p;cur=p.id;chores=Array.isArray(p.chores)?p.chores:fresh();history=p.history&&typeof p.history==='object'?p.history:{};badges=p.badges&&typeof p.badges==='object'?p.badges:{};day=p.day||null}
+use(profiles.find(p=>p.id===cur)||profiles[0]);
+const persist=()=>{Object.assign(P,{chores,history,badges,day});try{localStorage.setItem(PKEY,JSON.stringify(profiles));localStorage.setItem(CKEY,JSON.stringify(cur))}catch(e){}};
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pk=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -167,7 +296,7 @@ function record(){
   const hr=new Date().getHours(),f=t>0&&d>=t;
   history[day]={d,t,e:!!prev.e||(f&&hr<9),n:!!prev.n||(f&&hr>=21)};
 }
-const save=()=>{record();try{localStorage.setItem(KEY,JSON.stringify(chores));localStorage.setItem(HKEY,JSON.stringify(history));localStorage.setItem(DKEY,JSON.stringify(day))}catch(e){}};
+const save=()=>{record();persist()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=document.getElementById('list');
 const arc=document.getElementById('arc');
@@ -182,7 +311,16 @@ function render(){
   arc.style.strokeDashoffset=C*(1-p/100);
   document.getElementById('count').textContent=total?(done===total?'All done!':`${done} of ${total} done`):'';
   document.getElementById('empty').hidden=total>0;
-  renderWeek();checkBadges();
+  renderWeek();checkBadges();renderPeople();
+}
+const label=p=>p.name||'Me';
+function pctOf(p){const c=Array.isArray(p.chores)?p.chores:[];return c.length?Math.round(c.filter(x=>x.done).length/c.length*100):0}
+function renderPeople(){
+  const el=document.getElementById('people');
+  el.innerHTML=profiles.map(p=>`<button type="button" class="person" data-pid="${esc(p.id)}" aria-pressed="${p.id===cur}">${esc(label(p))}<small>${p.id===cur?Math.round(chores.length?chores.filter(c=>c.done).length/chores.length*100:0):pctOf(p)}%</small></button>`).join('')+'<button type="button" class="person add" id="addperson">+ Add person</button>';
+  document.getElementById('listname').textContent=label(P)+(/s$/i.test(label(P))?"'":"'s")+' chores';
+  document.getElementById('listname').hidden=profiles.length<2;
+  document.getElementById('removeperson').hidden=profiles.length<2;
 }
 const daysEl=document.getElementById('days');
 function weekStart(d){return addDays(d,-((d.getDay()+6)%7))}
@@ -233,7 +371,7 @@ function checkBadges(){
   const fresh=[];
   for(const a of achievements)if(!badges[a.id]&&a.test()){badges[a.id]=day;fresh.push(a)}
   if(fresh.length){
-    try{localStorage.setItem(BKEY,JSON.stringify(badges))}catch(e){}
+    persist();
     toast.innerHTML='';const tb=document.createElement('b');tb.textContent='Achievement unlocked: '+fresh.map(a=>a.name).join(', ');const ts=document.createElement('div');ts.textContent=fresh[fresh.length-1].cheer;toast.append(tb,ts);
     toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),4500);
   }
@@ -292,7 +430,6 @@ sw.addEventListener('click',e=>{
 });
 const gear=document.getElementById('gear'),panel=document.getElementById('panel');
 gear.addEventListener('click',()=>{panel.hidden=!panel.hidden;gear.setAttribute('aria-expanded',!panel.hidden)});
-const NKEY='chores-name';
 const nameIn=document.getElementById('name');
 function applyName(n){
   n=n.trim();
@@ -301,15 +438,81 @@ function applyName(n){
   hi.textContent=n?'Hi, '+n+'!':'';hi.hidden=!n;
   document.title=n?n+"'s chores":'Chores';
 }
-let myName='';
-try{myName=localStorage.getItem(NKEY)||''}catch(e){}
-nameIn.value=myName;
-nameIn.addEventListener('input',()=>{applyName(nameIn.value);try{localStorage.setItem(NKEY,nameIn.value.trim())}catch(e){}});
-applyName(myName);
-if(!myName){panel.hidden=false;gear.setAttribute('aria-expanded','true')}
+nameIn.value=P.name||'';
+nameIn.addEventListener('input',()=>{P.name=nameIn.value.trim();applyName(P.name);persist();renderPeople()});
+applyName(P.name||'');
+if(!P.name){panel.hidden=false;gear.setAttribute('aria-expanded','true')}
+function switchTo(p){persist();use(p);rollover();save();nameIn.value=P.name||'';applyName(P.name||'');rm.classList.remove('sure');rm.textContent="Remove this person's list";render()}
+const pform=document.getElementById('personform'),pname=document.getElementById('personname'),rm=document.getElementById('removeperson');
+document.getElementById('people').addEventListener('click',e=>{
+  if(e.target.closest('#addperson')){pform.hidden=!pform.hidden;if(!pform.hidden)pname.focus();return}
+  const b=e.target.closest('[data-pid]');if(!b||b.dataset.pid===cur)return;
+  switchTo(profiles.find(p=>p.id===b.dataset.pid));
+});
+pform.addEventListener('submit',e=>{
+  e.preventDefault();const n=pname.value.trim();if(!n){pname.focus();return}
+  const p={id:'p'+Date.now(),name:n,chores:fresh(),history:{},badges:{},day:null};
+  profiles.push(p);pname.value='';pform.hidden=true;switchTo(p);
+});
+rm.addEventListener('click',()=>{
+  if(profiles.length<2)return;
+  if(!rm.classList.contains('sure')){rm.classList.add('sure');rm.textContent='Tap again to remove '+label(P)+"'s list for good";return}
+  const gone=P.id;profiles=profiles.filter(p=>p.id!==gone);use(profiles[0]);rollover();save();
+  nameIn.value=P.name||'';applyName(P.name||'');rm.classList.remove('sure');rm.textContent="Remove this person's list";render();
+});
 applyTheme(theme);
 rollover();save();render();
-const tickDay=()=>{if(rollover()){save();render()}};
+
+const AKEY='chores-appts';
+let appts=load(AKEY,[]);if(!Array.isArray(appts))appts=[];
+const saveAppts=()=>{try{localStorage.setItem(AKEY,JSON.stringify(appts))}catch(e){}};
+let sel=dk(new Date()),view=new Date();view.setDate(1);
+const grid=document.getElementById('grid');
+const fmtTime=t=>{if(!t)return 'All day';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+const byTime=(a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'));
+const row=(a,withDate)=>`<li><span class="${withDate?'awhen':'atime'}">${withDate?esc(pk(a.date).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})):''}${withDate?'<br>':''}${withDate?esc(a.time?fmtTime(a.time):''):esc(fmtTime(a.time))}</span><span class="atitle">${esc(a.title)}</span><button class="del" type="button" data-adel="${esc(a.id)}" aria-label="Delete ${esc(a.title)}">×</button></li>`;
+function renderCal(){
+  const tk=dk(new Date());
+  document.getElementById('month').textContent=view.toLocaleDateString([], {month:'long',year:'numeric'});
+  const first=addDays(view,-((view.getDay()+6)%7));
+  const counts={};appts.forEach(a=>counts[a.date]=(counts[a.date]||0)+1);
+  let h='';
+  for(let i=0;i<42;i++){
+    const d=addDays(first,i),k=dk(d);
+    if(i===35&&d.getMonth()!==view.getMonth())break;
+    const n=counts[k]||0;
+    h+=`<button type="button" class="cell${d.getMonth()!==view.getMonth()?' out':''}${k===tk?' now':''}${k===sel?' sel':''}" data-date="${k}" aria-label="${d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}${n?', '+n+' appointment'+(n>1?'s':''):''}" aria-pressed="${k===sel}">${d.getDate()}<span class="dot${n?'':' none'}"></span></button>`;
+  }
+  grid.innerHTML=h;
+  document.getElementById('seldate').textContent=sel===tk?'Today':pk(sel).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+  const day=appts.filter(a=>a.date===sel).sort(byTime);
+  document.getElementById('appts').innerHTML=day.length?day.map(a=>row(a,false)).join(''):'<p class="none">Nothing planned.</p>';
+  const now=new Date(),nowKey=tk+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const up=appts.filter(a=>a.date>tk||(a.date===tk&&(!a.time||tk+a.time>=nowKey))).sort(byTime).slice(0,5);
+  document.getElementById('upcoming').innerHTML=up.length?up.map(a=>row(a,true)).join(''):'<p class="none">No upcoming appointments.</p>';
+}
+grid.addEventListener('click',e=>{const c=e.target.closest('[data-date]');if(!c)return;sel=c.dataset.date;const d=pk(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);renderCal()});
+document.getElementById('prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()});
+document.getElementById('next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()});
+document.getElementById('gotoday').addEventListener('click',()=>{const t=new Date();sel=dk(t);view=new Date(t.getFullYear(),t.getMonth(),1);renderCal()});
+document.getElementById('apptform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ti=document.getElementById('atitle'),tm=document.getElementById('atime'),title=ti.value.trim();
+  if(!title){ti.focus();return}
+  appts.push({id:'a'+Date.now(),date:sel,time:tm.value||'',title});
+  ti.value='';tm.value='';saveAppts();renderCal();
+});
+document.querySelector('.cal').addEventListener('click',e=>{const b=e.target.closest('[data-adel]');if(!b)return;appts=appts.filter(a=>a.id!==b.dataset.adel);saveAppts();renderCal()});
+{
+  const ua=navigator.userAgent||'';
+  const dev=/SamsungBrowser/i.test(ua)?'samsung':/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(ua)?'android':'desktop';
+  const box=document.querySelector(`#install details[data-dev="${dev}"]`);
+  if(box){box.open=true;const t=document.createElement('span');t.className='yours';t.textContent='Your device';box.querySelector('summary').append(t);box.parentNode.insertBefore(box,document.querySelector('#install details'))}
+  let standalone=false;try{standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  if(standalone)document.getElementById('installed').hidden=false;
+}
+renderCal();
+const tickDay=()=>{if(rollover()){save();render()}renderCal()};
 document.addEventListener('visibilitychange',tickDay);
 setInterval(tickDay,60000);
 }
