@@ -10,6 +10,7 @@
 <title>Chores</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ffd23f%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22%232f5bea%22/%3E%3Cpath d=%22M23 33l6 6 12-13%22 fill=%22none%22 stroke=%22white%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-title" content="Chores">
+<meta name="app-version" content="6">
 <meta name="claude:search" content="A simple chore tracker app. Tap each chore to check it off and a big ring at the top shows what percentage of the chores are done. You can add or remove chores reset the list to start over, see a weekly progress bar and unlock achievements for good days, and works on iPhone, Android and Samsung phones and on computers; a calendar lets you tap a day to add appointments with a date and optional time and see what is coming up; family members can each have their own named chore list with its own progress and achievements; a section shows how to add it to the home screen on iPhone, Samsung, Android and computers; in the settings type your name to personalize it and pick a color combination. It looks like a clean mobile to-do app with a bright yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -522,6 +523,20 @@ document.querySelector('.cal').addEventListener('click',e=>{const b=e.target.clo
 renderCal();
 const tickDay=()=>{if(rollover()){save();render()}renderCal()};
 document.addEventListener('visibilitychange',tickDay);
+const checkUpdate=()=>{
+  if(!/github\.io$/.test(location.hostname)||document.hidden)return;
+  const mine=(document.querySelector('meta[name=app-version]')||{}).content;
+  fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/name="app-version" content="([^"]+)"/);
+    if(!m||m[1]===mine)return;
+    let tried='';try{tried=sessionStorage.getItem('chores-upd')||''}catch(e){}
+    if(tried===m[1])return;
+    try{sessionStorage.setItem('chores-upd',m[1])}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+  }).catch(()=>{});
+};
+checkUpdate();
+document.addEventListener('visibilitychange',checkUpdate);
 setInterval(tickDay,60000);
 }
 </script>
