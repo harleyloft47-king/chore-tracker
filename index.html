@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Chores</title>
+<meta name="claude:search" content="A simple chore tracker app. Tap each chore to check it off and a big ring at the top shows what percentage of the chores are done. You can add or remove chores reset the list to start over, see a weekly progress bar and unlock achievements for good days, and works on iPhone, Android and Samsung phones and on computers; in the settings type your name to personalize it and pick a color combination. It looks like a clean mobile to-do app with a bright yellow header.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#141414;--line:#ececec;--mute:#6b6b6b;--acc:#2f5bea;--acc8:rgba(47,91,234,.08);--acc10:rgba(47,91,234,.1);--acc12:rgba(47,91,234,.12);--sun:var(--sun-l,#ffd23f);--sunink:var(--ink-l,#141414);--label:var(--label-l,#2a3f8f)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#f2f2f2;--line:#2a2a2a;--mute:#9a9a9a;--sun:var(--sun-d,#3a2f00);--sunink:var(--ink-d,#ffe58a);--label:var(--label-d,#a9bcf5)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#f2f2f2;--line:#2a2a2a;--mute:#9a9a9a;--sun:var(--sun-d,#3a2f00);--sunink:var(--ink-d,#ffe58a);--label:var(--label-d,#a9bcf5)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+input{-webkit-appearance:none;appearance:none;border-radius:12px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:var(--sunink);padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 32px calc(16px + env(safe-area-inset-left))}
+.top{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:24px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0 0 4px;font-weight:700;overflow-wrap:anywhere}
+.hi{margin:0 0 2px;font-size:16px;font-weight:500}
+.sub{margin:0;font-size:16px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:currentColor;opacity:.15}
+.ring .fg{stroke:var(--sunink);stroke-linecap:round;transition:stroke-dashoffset .4s ease}
+.pct{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:700}
+.top>div:nth-child(2){flex:1}
+.gear{width:44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc,#fff);cursor:pointer;display:grid;place-items:center;align-self:flex-start;flex:none}
+.gear svg{width:22px;height:22px}
+.panel{max-width:520px;margin:0 auto;padding:20px 16px 4px}
+.panel h2{font-size:18px;margin:0 0 12px}
+.panel h2+input,.namebox{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:20px}
+.namebox:focus{border-color:var(--acc);outline:none}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sw{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:52px;border:2px solid var(--line);border-radius:12px;background:none;cursor:pointer;text-align:left}
+.sw[aria-pressed=true]{border-color:var(--acc);background:var(--acc12)}
+.dots{display:flex;flex:none}
+.dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--bg)}
+.dots i+i{margin-left:-8px}
+</style>
+<header>
+  <div class="top">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/></svg>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div>
+      <p class="hi" id="hi" hidden></p>
+      <h1 id="title">Chores</h1>
+      <p class="sub" id="count" aria-live="polite"></p>
+    </div>
+    <button class="gear" id="gear" type="button" aria-label="Color settings" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+<section class="panel" id="panel" hidden>
+  <h2><label for="name">Your name</label></h2>
+  <input class="namebox" id="name" type="text" maxlength="30" placeholder="Type your name" autocomplete="given-name">
+  <h2>Colors</h2>
+  <div class="swatches" id="swatches"></div>
+</section>
+
+<style>
+main{max-width:520px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.item{flex:1;display:flex;align-items:center;gap:14px;background:none;border:0;padding:14px 4px;min-height:56px;text-align:left;cursor:pointer}
+.box{width:28px;height:28px;border-radius:50%;border:2px solid var(--acc);background:var(--acc10);flex:none;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.box svg{width:16px;height:16px;opacity:0}
+.done .box{background:var(--acc);border-color:var(--acc);color:var(--onacc,#fff)}
+.done .box svg{opacity:1}
+.name{color:var(--label);font-weight:500}
+.done .name{text-decoration:line-through;color:var(--mute);font-weight:400}
+.del{width:44px;height:44px;border:0;background:none;color:var(--acc);opacity:.6;font-size:22px;cursor:pointer;border-radius:8px}
+.del:hover{opacity:1;background:var(--acc12)}
+form input:focus{border-color:var(--acc);outline:none}
+form{display:flex;gap:8px;margin-top:20px}
+form input{flex:1;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.btn{border:0;border-radius:12px;padding:0 18px;min-height:48px;font-weight:500;cursor:pointer;background:var(--acc);color:var(--onacc,#fff)}
+.reset{display:block;margin:24px auto 0;background:none;color:var(--acc);border:2px solid var(--acc);border-radius:12px;padding:0 18px;min-height:44px;font-weight:500;cursor:pointer}
+.empty{color:var(--mute);text-align:center;padding:32px 0;margin:0}
+section.wk,section.ach{margin-top:36px}
+.wk h2,.ach h2{font-size:22px;margin:0 0 4px}
+.note{margin:0 0 14px;color:var(--mute);font-size:15px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.col{width:100%;max-width:36px;height:110px;border-radius:10px;background:var(--acc10);display:flex;align-items:flex-end;overflow:hidden}
+.col i{display:block;width:100%;background:var(--acc);border-radius:10px;transition:height .4s ease}
+.day.today{color:var(--ink);font-weight:700}
+.day.today .col{outline:2px solid var(--acc);outline-offset:2px}
+.wbar{margin-top:18px}
+.wbar div{display:flex;justify-content:space-between;font-weight:500;margin-bottom:6px}
+.track{height:14px;border-radius:7px;background:var(--acc12);overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .4s ease}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.badge svg{width:36px;height:36px;color:var(--mute)}
+.badge b{font-size:16px}
+.badge span{font-size:13px;color:var(--mute);line-height:1.35}
+.badge.on{border-color:var(--acc);background:var(--acc8)}
+.badge.on svg{color:var(--acc)}
+.badge:not(.on) b{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160%);background:var(--acc);color:var(--onacc,#fff);padding:12px 18px;border-radius:14px;font-weight:500;max-width:calc(100% - 32px);transition:transform .35s ease;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<main>
+  <ul id="list"></ul>
+  <p class="empty" id="empty" hidden>No chores yet. Add one below.</p>
+  <form id="add">
+    <input id="new" type="text" placeholder="Add a chore" aria-label="New chore" autocomplete="off">
+    <button class="btn" type="submit">Add</button>
+  </form>
+  <button class="reset" id="reset" type="button">Uncheck all</button>
+
+  <section class="wk">
+    <h2>This week</h2>
+    <p class="note">Your list starts fresh each morning. Each bar is how much you got done that day.</p>
+    <div class="days" id="days"></div>
+    <div class="wbar"><div><span>Week so far</span><span id="wpct">0%</span></div><div class="track"><i id="wfill" style="width:0"></i></div></div>
+  </section>
+
+  <section class="ach">
+    <h2>Achievements</h2>
+    <p class="note" id="achnote"></p>
+    <ul class="badges" id="badges"></ul>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='chores-v1';
+const start=['Make the beds','Do the dishes','Wipe counters','Take out the trash','Vacuum floors','Clean the bathroom','Do laundry','Tidy up'];
+let chores;
+try{chores=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(chores))chores=start.map((n,i)=>({id:'c'+i,name:n,done:false}));
+const HKEY='chores-history',DKEY='chores-day',BKEY='chores-badges';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+let history=load(HKEY,{}),day=load(DKEY,null),badges=load(BKEY,{});
+if(typeof history!=='object'||Array.isArray(history))history={};
+if(typeof badges!=='object'||Array.isArray(badges))badges={};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pk=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const full=h=>!!h&&h.t>0&&h.d>=h.t;
+function rollover(){
+  const t=dk(new Date());
+  if(day!==t){if(day)chores.forEach(c=>c.done=false);day=t;return true}
+  return false;
+}
+function record(){
+  const d=chores.filter(c=>c.done).length,t=chores.length,prev=history[day]||{};
+  const hr=new Date().getHours(),f=t>0&&d>=t;
+  history[day]={d,t,e:!!prev.e||(f&&hr<9),n:!!prev.n||(f&&hr>=21)};
+}
+const save=()=>{record();try{localStorage.setItem(KEY,JSON.stringify(chores));localStorage.setItem(HKEY,JSON.stringify(history));localStorage.setItem(DKEY,JSON.stringify(day))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list=document.getElementById('list');
+const arc=document.getElementById('arc');
+const C=2*Math.PI*52;
+arc.style.strokeDasharray=C;
+const tick='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function render(){
+  list.innerHTML=chores.map(c=>`<li class="${c.done?'done':''}"><button class="item" data-id="${esc(c.id)}" role="checkbox" aria-checked="${c.done}"><span class="box">${tick}</span><span class="name">${esc(c.name)}</span></button><button class="del" data-del="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button></li>`).join('');
+  const done=chores.filter(c=>c.done).length,total=chores.length;
+  const p=total?Math.round(done/total*100):0;
+  document.getElementById('pct').textContent=p+'%';
+  arc.style.strokeDashoffset=C*(1-p/100);
+  document.getElementById('count').textContent=total?(done===total?'All done!':`${done} of ${total} done`):'';
+  document.getElementById('empty').hidden=total>0;
+  renderWeek();checkBadges();
+}
+const daysEl=document.getElementById('days');
+function weekStart(d){return addDays(d,-((d.getDay()+6)%7))}
+function renderWeek(){
+  const now=new Date(),mon=weekStart(now),tk=dk(now);
+  let sum=0,n=0;const first=Object.keys(history).sort()[0]||tk;
+  daysEl.innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((lab,i)=>{
+    const d=addDays(mon,i),k=dk(d),h=history[k],future=k>tk;
+    const p=h&&h.t?Math.round(h.d/h.t*100):0;
+    if(!future&&k>=first){sum+=p;n++}
+    return `<div class="day${k===tk?' today':''}" title="${lab}: ${future?'coming up':p+'%'}"><div class="col"><i style="height:${future?0:p}%"></i></div>${lab.slice(0,1)}</div>`;
+  }).join('');
+  const w=n?Math.round(sum/n):0;
+  document.getElementById('wpct').textContent=w+'%';
+  document.getElementById('wfill').style.width=w+'%';
+}
+const medal='<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l3 9M24 3l-3 9"/><circle cx="18" cy="22" r="10" fill="currentColor" fill-opacity=".15"/><path d="M18 16.5l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="currentColor"/></svg>';
+function streak(n){
+  const keys=Object.keys(history).filter(k=>full(history[k])).sort();
+  for(const k of keys){let ok=true;for(let i=1;i<n;i++)if(!full(history[dk(addDays(pk(k),i))])){ok=false;break}if(ok)return true}
+  return false;
+}
+const total=()=>Object.values(history).reduce((a,h)=>a+(h.d||0),0);
+const fullDays=()=>Object.values(history).filter(full).length;
+const achievements=[
+  {id:'first',name:'First step',how:'Check off your first chore.',cheer:'Every big job starts with one small step.',test:()=>Object.values(history).some(h=>h.d>0)},
+  {id:'own',name:'Make it yours',how:'Add a chore of your own.',cheer:'Your home, your list, your rules.',test:()=>chores.some(c=>c.id.length>5)},
+  {id:'half',name:'Halfway hero',how:'Get to 50% in one day.',cheer:"Halfway there. Keep that energy going!",test:()=>Object.values(history).some(h=>h.t&&h.d/h.t>=.5)},
+  {id:'five',name:'High five',how:'Check off 5 chores in one day.',cheer:'Up top! Five down already.',test:()=>Object.values(history).some(h=>h.d>=5)},
+  {id:'sweep',name:'Clean sweep',how:'Finish every chore in one day.',cheer:'Everything done. Enjoy the rest of your day!',test:()=>Object.values(history).some(full)},
+  {id:'early',name:'Early bird',how:'Finish every chore before 9 a.m.',cheer:'Done before most people are awake!',test:()=>Object.values(history).some(h=>h.e)},
+  {id:'night',name:'Night owl',how:'Finish every chore after 9 p.m.',cheer:'Late, but it still counts. Nice finish!',test:()=>Object.values(history).some(h=>h.n)},
+  {id:'comeback',name:'Comeback kid',how:'Finish every chore the day after a day under 50%.',cheer:'Bad days happen. You bounced right back!',test:()=>Object.keys(history).some(k=>{const h=history[k];const nx=history[dk(addDays(pk(k),1))];return h.t&&h.d/h.t<.5&&full(nx)})},
+  {id:'hat',name:'Hat trick',how:'Finish every chore 3 days in a row.',cheer:'Three in a row. This is becoming a habit!',test:()=>streak(3)},
+  {id:'fire',name:'On fire',how:'Finish every chore 5 days in a row.',cheer:"Five straight days. You're on fire!",test:()=>streak(5)},
+  {id:'steady',name:'Steady week',how:'Get to 50% or more on 5 days in one week.',cheer:'Slow and steady wins the race.',test:()=>{
+    const wk={};for(const [k,h] of Object.entries(history))if(h.t&&h.d/h.t>=.5){const w=dk(weekStart(pk(k)));wk[w]=(wk[w]||0)+1}
+    return Object.values(wk).some(c=>c>=5)}},
+  {id:'weekend',name:'Weekend warrior',how:'Finish every chore on a Saturday and the Sunday after.',cheer:'Chores done and the weekend is still yours.',test:()=>Object.keys(history).some(k=>pk(k).getDay()===6&&full(history[k])&&full(history[dk(addDays(pk(k),1))]))},
+  {id:'perfect',name:'Perfect week',how:'Finish every chore all 7 days, Monday to Sunday.',cheer:'A whole perfect week. Be proud of that!',test:()=>Object.keys(history).some(k=>{const d=pk(k);if(d.getDay()!==1)return false;for(let i=0;i<7;i++)if(!full(history[dk(addDays(d,i))]))return false;return true})},
+  {id:'unstop',name:'Unstoppable',how:'Finish every chore 14 days in a row.',cheer:'Two weeks straight. Nothing can stop you!',test:()=>streak(14)},
+  {id:'fifty',name:'Fifty strong',how:'Check off 50 chores in all.',cheer:'Fifty chores. Look how far you have come!',test:()=>total()>=50},
+  {id:'hundred',name:'100 club',how:'Check off 100 chores in all.',cheer:'Welcome to the 100 club. Legendary!',test:()=>total()>=100},
+  {id:'habit',name:'Habit hero',how:'Finish every chore on 30 different days.',cheer:"Thirty great days. It's who you are now.",test:()=>fullDays()>=30}
+];
+const toast=document.getElementById('toast');let tt;
+function checkBadges(){
+  const fresh=[];
+  for(const a of achievements)if(!badges[a.id]&&a.test()){badges[a.id]=day;fresh.push(a)}
+  if(fresh.length){
+    try{localStorage.setItem(BKEY,JSON.stringify(badges))}catch(e){}
+    toast.innerHTML='';const tb=document.createElement('b');tb.textContent='Achievement unlocked: '+fresh.map(a=>a.name).join(', ');const ts=document.createElement('div');ts.textContent=fresh[fresh.length-1].cheer;toast.append(tb,ts);
+    toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),4500);
+  }
+  const got=achievements.filter(a=>badges[a.id]).length;
+  document.getElementById('achnote').textContent=`${got} of ${achievements.length} unlocked`;
+  document.getElementById('badges').innerHTML=achievements.map(a=>`<li class="badge${badges[a.id]?' on':''}">${medal}<b>${a.name}</b><span>${badges[a.id]?a.cheer:a.how}</span></li>`).join('');
+}
+list.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
+  if(t){const c=chores.find(x=>x.id===t.dataset.id);c.done=!c.done}
+  else if(d){chores=chores.filter(x=>x.id!==d.dataset.del)}
+  else return;
+  save();render();
+});
+document.getElementById('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const i=document.getElementById('new'),n=i.value.trim();
+  if(!n)return;
+  chores.push({id:'c'+Date.now(),name:n,done:false});
+  i.value='';save();render();
+});
+document.getElementById('reset').addEventListener('click',()=>{chores.forEach(c=>c.done=false);save();render()});
+
+const themes=[
+  {id:'sunny',name:'Sunny',sun:['#ffd23f','#3a2f00'],ink:['#141414','#ffe58a'],acc:'#2f5bea'},
+  {id:'ocean',name:'Ocean',sun:['#1fb5c9','#0b3b42'],ink:['#08292e','#9eeaf4'],acc:'#ff6b4a'},
+  {id:'berry',name:'Berry',sun:['#ff5c8a','#4a1024'],ink:['#2a0612','#ffb3c8'],acc:'#6b3fd4'},
+  {id:'sky',name:'Sky',sun:['#7cc4ff','#10304d'],ink:['#0b2238','#b8dfff'],acc:'#ff7a1a'},
+  {id:'grape',name:'Grape',sun:['#6b3fd4','#2a1658'],ink:['#ffffff','#d9c9ff'],acc:'#f0a500'},
+  {id:'mono',name:'Classic',sun:['#141414','#000000'],ink:['#ffffff','#f2f2f2'],acc:'#e63946'}
+];
+const TKEY='chores-theme';
+let theme='sunny';
+try{theme=localStorage.getItem(TKEY)||'sunny'}catch(e){}
+const root=document.documentElement.style;
+const sw=document.getElementById('swatches');
+function applyTheme(id){
+  const t=themes.find(x=>x.id===id)||themes[0];
+  theme=t.id;
+  root.setProperty('--sun-l',t.sun[0]);root.setProperty('--sun-d',t.sun[1]);
+  root.setProperty('--ink-l',t.ink[0]);root.setProperty('--ink-d',t.ink[1]);
+  root.setProperty('--acc',t.acc);
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const a=rgb(t.acc);
+  root.setProperty('--onacc',(a[0]*.299+a[1]*.587+a[2]*.114)>160?'#141414':'#ffffff');
+  [8,10,12].forEach(n=>root.setProperty('--acc'+n,`rgba(${a.join(',')},${n/100})`));
+  const mix=(o,w)=>'rgb('+a.map((v,i)=>Math.round(v*w+o[i]*(1-w))).join(',')+')';
+  root.setProperty('--label-l',mix([20,20,20],.6));root.setProperty('--label-d',mix([242,242,242],.6));
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.sun[0];
+  sw.innerHTML=themes.map(x=>`<button class="sw" type="button" data-theme-id="${x.id}" aria-pressed="${x.id===theme}"><span class="dots"><i style="background:${x.sun[0]}"></i><i style="background:${x.acc}"></i></span>${x.name}</button>`).join('');
+}
+sw.addEventListener('click',e=>{
+  const b=e.target.closest('[data-theme-id]');if(!b)return;
+  applyTheme(b.dataset.themeId);
+  try{localStorage.setItem(TKEY,theme)}catch(e){}
+});
+const gear=document.getElementById('gear'),panel=document.getElementById('panel');
+gear.addEventListener('click',()=>{panel.hidden=!panel.hidden;gear.setAttribute('aria-expanded',!panel.hidden)});
+const NKEY='chores-name';
+const nameIn=document.getElementById('name');
+function applyName(n){
+  n=n.trim();
+  document.getElementById('title').textContent=n?(n+(/s$/i.test(n)?"'":"'s")+' chores'):'Chores';
+  const hi=document.getElementById('hi');
+  hi.textContent=n?'Hi, '+n+'!':'';hi.hidden=!n;
+  document.title=n?n+"'s chores":'Chores';
+}
+let myName='';
+try{myName=localStorage.getItem(NKEY)||''}catch(e){}
+nameIn.value=myName;
+nameIn.addEventListener('input',()=>{applyName(nameIn.value);try{localStorage.setItem(NKEY,nameIn.value.trim())}catch(e){}});
+applyName(myName);
+if(!myName){panel.hidden=false;gear.setAttribute('aria-expanded','true')}
+applyTheme(theme);
+rollover();save();render();
+const tickDay=()=>{if(rollover()){save();render()}};
+document.addEventListener('visibilitychange',tickDay);
+setInterval(tickDay,60000);
+}
+</script>
+</body>
+</html>
